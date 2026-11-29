@@ -1,0 +1,208 @@
+{
+  "packageBase": "dev.shipit.versioncatalogsconventionplugi",
+  "summary": "Four Android library modules built two ways. The broken flavor ships :before:* modules with copy-pasted android blocks and hard-coded dependency versions. The fixed flavor ships :after:* modules on a version catalog (gradle/libs.versions.toml) plus one convention plugin (build-logic included build). A demo-only Gradle plugin records each module's real minSdk, compileSdk, declared versions, resolved versions and build-file line counts at build time and packs them into the APK, and the app displays them.",
+  "breakDescription": "The copy-pasted config has drifted, and the build still succeeds. feature-cart has minSdk 26 while the other three have 29. feature-cart declares core-ktx 1.15.0 and feature-profile declares lifecycle-runtime-ktx 2.8.7, while the others declare 1.17.0 and 2.9.4. The app shows 3 settings that disagree across 4 modules. It also shows that the APK actually resolves one version per library (core-ktx 1.18.0, pulled in by other dependencies), so what a module declares is not what it ships with. Each module build file is 38 lines.",
+  "fixDescription": "The same four modules apply id(\"shipit.android.library\"). That convention plugin reads compileSdk, minSdk and library aliases from the version catalog. The app shows 0 settings that disagree. Each module build file is 7 lines. The shared files (catalog plus build-logic) add 153 lines, so with only 4 modules the total is 181 lines against 152 before. The win is per module, plus a single place to change a value.",
+  "reproduces": true,
+  "flows": {
+    "cap-before-sdk-drift": {
+      "variant": "broken",
+      "description": "BEFORE screen: red '3 settings disagree across 4 feature modules'. The SDK levels list shows feature-cart minSdk 26 in red, the others at 29, and 'Modules disagree on SDK levels'.",
+      "steps": [
+        {
+          "launch": true
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "tapText": "SDK levels"
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "shell": "input swipe 540 1700 540 900 600"
+        },
+        {
+          "waitMs": 2500
+        }
+      ]
+    },
+    "cap-before-library-drift": {
+      "variant": "broken",
+      "description": "BEFORE, Libraries tab: core-ktx shows feature-cart 1.15.0 in red against 1.17.0, and lifecycle-runtime-ktx shows feature-profile 2.8.7 in red against 2.9.4. Each library also shows the single version actually resolved in the APK.",
+      "steps": [
+        {
+          "launch": true
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "tapText": "Libraries"
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "shell": "input swipe 540 1700 540 700 800"
+        },
+        {
+          "waitMs": 3000
+        }
+      ]
+    },
+    "cap-before-line-count": {
+      "variant": "broken",
+      "description": "BEFORE, Line count tab: four build.gradle.kts files at 38 lines each, no shared files, 152 module lines, 38 lines per new module.",
+      "steps": [
+        {
+          "launch": true
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "tapText": "Line count"
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "shell": "input swipe 540 1700 540 900 600"
+        },
+        {
+          "waitMs": 2500
+        }
+      ]
+    },
+    "cap-after-sdk-aligned": {
+      "variant": "fixed",
+      "description": "AFTER screen: green '0 settings disagree across 4 feature modules'. Every module shows minSdk 29 and compileSdk 37, with 'All modules use the same SDK levels'.",
+      "steps": [
+        {
+          "launch": true
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "tapText": "SDK levels"
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "shell": "input swipe 540 1700 540 900 600"
+        },
+        {
+          "waitMs": 2500
+        }
+      ]
+    },
+    "cap-after-library-aligned": {
+      "variant": "fixed",
+      "description": "AFTER, Libraries tab: all four modules declare core-ktx 1.17.0 and lifecycle-runtime-ktx 2.9.4 from the catalog, with 'One version declared' in green. The resolved core-ktx is still 1.18.0, because the catalog sets the requested version and does not enforce it.",
+      "steps": [
+        {
+          "launch": true
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "tapText": "Libraries"
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "shell": "input swipe 540 1700 540 700 800"
+        },
+        {
+          "waitMs": 3000
+        }
+      ]
+    },
+    "cap-after-line-count": {
+      "variant": "fixed",
+      "description": "AFTER, Line count tab: four build.gradle.kts files at 7 lines each, shared files listed (libs.versions.toml 52, settings.gradle.kts 14, build.gradle.kts 16, AndroidLibraryConventionPlugin.kt 71), 28 module lines, 153 shared lines, 7 lines per new module.",
+      "steps": [
+        {
+          "launch": true
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "tapText": "Line count"
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "shell": "input swipe 540 1700 540 700 800"
+        },
+        {
+          "waitMs": 3000
+        }
+      ]
+    }
+  },
+  "snippets": {
+    "code-before-cart-minsdk": {
+      "description": "BEFORE: the copy-pasted android block in feature-cart. Someone set minSdk 26 here while the other modules use 29, and nothing failed.",
+      "file": "before/feature-cart/build.gradle.kts",
+      "startLine": 6,
+      "endLine": 11,
+      "highlight": [
+        10
+      ]
+    },
+    "code-before-profile-deps": {
+      "description": "BEFORE: hard-coded dependency versions in feature-profile. lifecycle-runtime-ktx is pinned to 2.8.7 while the other modules say 2.9.4.",
+      "file": "before/feature-profile/build.gradle.kts",
+      "startLine": 34,
+      "endLine": 38,
+      "highlight": [
+        36
+      ]
+    },
+    "code-catalog-versions": {
+      "description": "AFTER: the [versions] table of gradle/libs.versions.toml. SDK levels and library versions are each written once.",
+      "file": "gradle/libs.versions.toml",
+      "startLine": 1,
+      "endLine": 6,
+      "highlight": [
+        3,
+        4,
+        5
+      ]
+    },
+    "code-convention-sdk": {
+      "description": "AFTER: inside the convention plugin, compileSdk and minSdk come from the catalog via VersionCatalog.findVersion, for every module that applies the plugin.",
+      "file": "build-logic/convention/src/main/kotlin/AndroidLibraryConventionPlugin.kt",
+      "startLine": 27,
+      "endLine": 32,
+      "highlight": [
+        28,
+        30
+      ]
+    },
+    "code-after-module": {
+      "description": "AFTER: the whole feature-cart build file. It applies one plugin id and sets its namespace.",
+      "file": "after/feature-cart/build.gradle.kts",
+      "startLine": 1,
+      "endLine": 7,
+      "highlight": [
+        2
+      ]
+    }
+  },
+  "notReproducible": [
+    "The drift is a build-time problem. The app does not fake a runtime crash. It shows real values that a demo-only Gradle plugin (demo-tooling/report) read from each module's LibraryExtension, its implementation dependencies and the app's resolved runtime classpath during the build that produced the APK.",
+    "A build failure caused by drift is not part of the APK flows, because both flavors must build. One real example is a library minSdk higher than the app's minSdk, which developer.android.com/build/manage-manifests says makes manifest merging fail. README.md explains how to trigger it in a terminal.",
+    "Line counts are counted with wc -l on the files in this repo. The catalog uses one key per line (TOML table form) so it stays readable on screen, which makes it longer than inline-table style would. The catalog also holds the app's Compose and plugin entries, which are not about the feature modules."
+  ]
+}

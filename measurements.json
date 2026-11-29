@@ -1,0 +1,86 @@
+{
+  "subject": "Size of feature-module build config, before (copy-pasted android blocks) vs after (version catalog + convention plugin)",
+  "date": "2026-11-29",
+  "machine": "arm64 Mac, Darwin 27.0.0, Gradle 9.9.1 wrapper, AGP 9.5.2",
+  "method": "Line counts are 'wc -l' on the files in this demo repo (all lines, blank lines included). Per-file diff is 'git diff --no-index --numstat' between before/feature-X/build.gradle.kts and after/feature-X/build.gradle.kts. The same counts are recorded again at build time by demo-tooling/report (File.readLines().size) and shown in the app. They matched. The counts are deterministic, so one run gives the value and the median equals it.",
+  "runs": 1,
+  "values": {
+    "beforeModuleBuildFileLines": {
+      "raw": {
+        "feature-home": 38,
+        "feature-search": 38,
+        "feature-cart": 38,
+        "feature-profile": 38
+      },
+      "total": 152,
+      "median": 38
+    },
+    "afterModuleBuildFileLines": {
+      "raw": {
+        "feature-home": 7,
+        "feature-search": 7,
+        "feature-cart": 7,
+        "feature-profile": 7
+      },
+      "total": 28,
+      "median": 7
+    },
+    "afterSharedFileLines": {
+      "raw": {
+        "gradle/libs.versions.toml": 52,
+        "build-logic/settings.gradle.kts": 14,
+        "build-logic/convention/build.gradle.kts": 16,
+        "build-logic/convention/src/main/kotlin/AndroidLibraryConventionPlugin.kt": 71
+      },
+      "total": 153
+    },
+    "perModuleDiffNumstat": {
+      "raw": {
+        "feature-home": {
+          "insertions": 2,
+          "deletions": 33
+        },
+        "feature-search": {
+          "insertions": 2,
+          "deletions": 33
+        },
+        "feature-cart": {
+          "insertions": 2,
+          "deletions": 33
+        },
+        "feature-profile": {
+          "insertions": 2,
+          "deletions": 33
+        }
+      },
+      "median": {
+        "insertions": 2,
+        "deletions": 33
+      }
+    },
+    "totals": {
+      "before": 152,
+      "after": 181,
+      "afterFormula": "28 module lines + 153 shared lines"
+    },
+    "driftDetectedInApp": {
+      "broken": 3,
+      "fixed": 0,
+      "brokenDetails": [
+        "minSdk: feature-cart 26 vs 29",
+        "androidx.core:core-ktx: feature-cart 1.15.0 vs 1.17.0",
+        "androidx.lifecycle:lifecycle-runtime-ktx: feature-profile 2.8.7 vs 2.9.4"
+      ]
+    },
+    "resolvedVersionsInApk": {
+      "androidx.core:core-ktx": "1.18.0 in both flavors (declared 1.15.0/1.17.0 before, 1.17.0 after; a higher version comes from other dependencies)",
+      "androidx.lifecycle:lifecycle-runtime-ktx": "2.9.4 in both flavors"
+    }
+  },
+  "notes": [
+    "At 4 modules, the after layout has more total lines (181) than the before layout (152). Per module it is 7 lines instead of 38. Arithmetic on these counts, not a separate measurement: 38n > 7n + 153 once n >= 5, so from 5 modules up the after layout is smaller in total.",
+    "The catalog is written in TOML table form, one key per line, so it stays readable on screen. It also holds entries for the app (Compose BOM, activity-compose) and for the root plugins, which are not feature-module config.",
+    "demo-tooling/ (the build-report plugin) is demo instrumentation. It is not counted.",
+    "Manifest merge check, real run: setting minSdk = 31 in before/feature-cart (app minSdk 29) made ./gradlew assembleBrokenDebug fail in :app:processBrokenDebugMainManifest with 'uses-sdk:minSdkVersion 29 cannot be smaller than version 31 declared in library [:before:feature-cart]'. The value was reverted to 26 afterwards."
+  ]
+}
